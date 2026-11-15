@@ -36,6 +36,15 @@ export default function Navbar() {
     router.push('/login');
   };
 
+  // Scroll ke section katalog; bila sedang di halaman lain, pindah ke beranda lalu scroll.
+  const handleCatalogClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === '/') {
+      e.preventDefault();
+      document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', '/#katalog');
+    }
+  };
+
   return (
     <header className="bobo-navbar">
       <div className="bobo-nav-container">
@@ -47,7 +56,7 @@ export default function Navbar() {
         </Link>
 
         <nav className="bobo-nav-links">
-          <Link href="/" className="bobo-nav-link">
+          <Link href="/#katalog" className="bobo-nav-link" onClick={handleCatalogClick}>
             Katalog Armada
           </Link>
 

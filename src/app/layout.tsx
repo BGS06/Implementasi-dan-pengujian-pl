@@ -1,4 +1,5 @@
 import React from 'react';
+import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 

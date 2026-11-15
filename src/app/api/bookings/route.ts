@@ -1,21 +1,20 @@
 import { NextResponse } from 'next/server';
 import { BookingService } from '@/services/BookingService';
-import { BookingRepository } from '@/repositories/BookingRepository';
 
-// Inisialisasi Service dan Repository
+export const dynamic = 'force-dynamic';
+
 const bookingService = new BookingService();
-const bookingRepo = new BookingRepository(); 
 
-export async function GET() {
-  const bookings = await bookingService.getAllBookings();
+export async function GET(request: Request) {
+  const userId = new URL(request.url).searchParams.get('userId') || undefined;
+  const bookings = await bookingService.getAllBookings(userId);
   return NextResponse.json({ data: bookings });
 }
 
 export async function PATCH(request: Request) {
   try {
     const { id, status } = await request.json();
-    // Memanggil bookingRepo yang sudah diinisialisasi di atas
-    const updated = await bookingRepo.updateStatus(id, status);
+    const updated = await bookingService.updateStatus(id, status);
     return NextResponse.json({ data: updated });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Gagal memperbarui status';
@@ -26,11 +25,13 @@ export async function PATCH(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    if (!body.userId) throw new Error('Silakan login terlebih dahulu untuk memesan.');
     const booking = await bookingService.createBooking({
-      userId: body.userId || 'usr-1',
+      userId: body.userId,
       carId: body.carId,
       startDate: body.startDate,
-      endDate: body.endDate
+      endDate: body.endDate,
+      destinationName: body.destinationName
     });
     return NextResponse.json({ data: booking }, { status: 201 });
   } catch (error: unknown) {

@@ -2,30 +2,36 @@
 
 import React, { useEffect, useState } from 'react';
 
-interface GpsPoint {
-  carId: string;
-  latitude: number;
-  longitude: number;
+interface TripSummary {
+  vehicleId: string;
+  name: string;
+  plateNumber: string;
+  vehicleType: 'CAR' | 'MOTORCYCLE';
   speedKmh: number;
-  updatedAt: string;
+  destination: { name: string };
 }
 
+/** Ringkasan telemetri armada untuk halaman publik (data dari Supabase, refresh tiap 4 detik). */
 export default function LiveGpsTrackerMap() {
-  const [coords, setCoords] = useState<GpsPoint[]>([]);
+  const [trips, setTrips] = useState<TripSummary[]>([]);
+  const [parkedCount, setParkedCount] = useState(0);
 
-  const fetchGps = async () => {
+  const fetchFleet = async () => {
     try {
-      const res = await fetch('/api/gps');
+      const res = await fetch('/api/fleet', { cache: 'no-store' });
       const json = await res.json();
-      if (json.data) setCoords(json.data);
+      if (json.data) {
+        setTrips(json.data.trips ?? []);
+        setParkedCount((json.data.parked ?? []).length);
+      }
     } catch {
-      // ignore polling error
+      // abaikan error polling
     }
   };
 
   useEffect(() => {
-    fetchGps();
-    const interval = setInterval(fetchGps, 4000);
+    fetchFleet();
+    const interval = setInterval(fetchFleet, 4000);
     return () => clearInterval(interval);
   }, []);
 
@@ -34,38 +40,27 @@ export default function LiveGpsTrackerMap() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
           <h3 style={{ margin: 0, fontSize: 18 }}>📍 Live Fleet GPS Telemetry</h3>
-          <span style={{ fontSize: 12, color: '#64748b' }}>Pemantauan koordinat armada real-time</span>
+          <span style={{ fontSize: 12, color: '#64748b' }}>
+            {trips.length} armada sedang berjalan • {parkedCount} siap disewa
+          </span>
         </div>
-        <span
-          style={{
-            fontSize: 12,
-            fontWeight: 700,
-            background: '#dcfce7',
-            color: '#15803d',
-            padding: '6px 12px',
-            borderRadius: 999
-          }}
-        >
+        <span style={{ fontSize: 12, fontWeight: 700, background: '#dcfce7', color: '#15803d', padding: '6px 12px', borderRadius: 999 }}>
           ● Live 4s
         </span>
       </div>
 
+      {trips.length === 0 && (
+        <div style={{ fontSize: 13, color: '#64748b' }}>Belum ada armada yang sedang dalam perjalanan.</div>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-        {coords.map((pt) => (
-          <div
-            key={pt.carId}
-            style={{
-              background: '#f5f8f7',
-              padding: 14,
-              borderRadius: 16,
-              border: '1px solid #e2e8f0'
-            }}
-          >
+        {trips.slice(0, 6).map((t) => (
+          <div key={t.vehicleId} style={{ background: '#f5f8f7', padding: 14, borderRadius: 16, border: '1px solid #e2e8f0' }}>
             <div style={{ fontWeight: 800, color: '#007f71', marginBottom: 6 }}>
-              🚗 Unit: {pt.carId.toUpperCase()}
+              {t.vehicleType === 'MOTORCYCLE' ? '🏍️' : '🚗'} {t.name}
             </div>
-            <div style={{ fontSize: 12.5, color: '#475569' }}>Latitude: {pt.latitude}</div>
-            <div style={{ fontSize: 12.5, color: '#475569' }}>Longitude: {pt.longitude}</div>
+            <div style={{ fontSize: 12.5, color: '#475569' }}>{t.plateNumber}</div>
+            <div style={{ fontSize: 12.5, color: '#475569' }}>→ {t.destination.name}</div>
             <div
               style={{
                 display: 'inline-block',
@@ -78,7 +73,7 @@ export default function LiveGpsTrackerMap() {
                 borderRadius: 999
               }}
             >
-              ⚡ {pt.speedKmh} km/jam
+              ⚡ {Math.round(t.speedKmh)} km/jam
             </div>
           </div>
         ))}

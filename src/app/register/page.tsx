@@ -11,6 +11,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [driverLicense, setDriverLicense] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -24,10 +25,10 @@ export default function RegisterPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: name || 'Penyewa Baru',
-          email: usePhone ? `${phone}@yukjalan.id` : email,
-          phone: phone || '081200000000',
-          password: password || '123456',
+          name: name.trim(),
+          email: usePhone ? `${phone.replace(/\D/g, '')}@yukjalan.id` : email.trim(),
+          password,
+          driverLicenseNumber: driverLicense.trim(),
           role: 'CUSTOMER' // Otomatis diset sebagai penyewa
         })
       });
@@ -148,12 +149,24 @@ export default function RegisterPage() {
             </div>
 
             <div className="form-group">
+              <div className="label-row"><label>Nomor SIM (Opsional)</label></div>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Contoh: SIM-A-123456"
+                value={driverLicense}
+                onChange={(e) => setDriverLicense(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
               <div className="label-row"><label>Password</label></div>
               <input
                 type="password"
                 className="form-input"
-                placeholder="Buat password akun anda"
+                placeholder="Minimal 6 karakter"
                 value={password}
+                minLength={6}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />

@@ -1,9 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import LiveGpsTrackerMap from '@/components/LiveGpsTrackerMap';
 import { SessionUser } from '@/components/Navbar';
+
+const FleetTrackingMap = dynamic(() => import('@/components/FleetTrackingMap'), {
+  ssr: false,
+  loading: () => <div className="bobo-panel">Memuat peta armada…</div>
+});
 
 interface CarItem {
   id: string;
@@ -11,6 +16,8 @@ interface CarItem {
   model: string;
   plateNumber: string;
   category: string;
+  categoryLabel: string;
+  vehicleType: 'CAR' | 'MOTORCYCLE';
   seats: number;
   pricePerDay: number;
   status: 'AVAILABLE' | 'RENTED' | 'MAINTENANCE';
@@ -20,11 +27,13 @@ interface CarItem {
 interface BookingItem {
   id: string;
   userId: string;
+  customerName: string;
   carName: string;
   startDate: string;
   endDate: string;
   totalDays: number;
   totalPrice: number;
+  destinationName: string | null;
   status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
 }
 
@@ -38,13 +47,16 @@ export default function AdminDashboardPage() {
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [plateNumber, setPlateNumber] = useState('');
-  const [category, setCategory] = useState('MPV');
+  const [category, setCategory] = useState('FAMILY_CAR');
   const [seats, setSeats] = useState(7);
   const [pricePerDay, setPricePerDay] = useState(650000);
-  const [imageUrl, setImageUrl] = useState('');
+  const [actionMsg, setActionMsg] = useState('');
 
   const loadData = async () => {
-    const [carRes, bookRes] = await Promise.all([fetch('/api/cars'), fetch('/api/bookings')]);
+    const [carRes, bookRes] = await Promise.all([
+      fetch('/api/cars', { cache: 'no-store' }),
+      fetch('/api/bookings', { cache: 'no-store' })
+    ]);
     const carJson = await carRes.json();
     const bookJson = await bookRes.json();
     if (carJson.data) setCars(carJson.data);
@@ -66,44 +78,37 @@ export default function AdminDashboardPage() {
     loadData();
   }, [router]);
 
-  const handleUpdateBooking = async (id: string, status: BookingItem['status']) => {
-    await fetch('/api/bookings', {
-      method: 'PATCH',
+  const callApi = async (url: string, method: string, body: unknown, okMsg: string) => {
+    const res = await fetch(url, {
+      method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status })
+      body: JSON.stringify(body)
     });
+    const json = await res.json().catch(() => ({}));
+    setActionMsg(res.ok ? `✅ ${okMsg}` : `❌ ${json.error || 'Terjadi kesalahan'}`);
     loadData();
+    return res.ok;
   };
 
-  const handleUpdateCarStatus = async (id: string, status: CarItem['status']) => {
-    await fetch('/api/cars', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status })
-    });
-    loadData();
-  };
+  const handleUpdateBooking = (id: string, status: BookingItem['status']) =>
+    callApi('/api/bookings', 'PATCH', { id, status }, `Status booking ${id} diubah menjadi ${status}`);
+
+  const handleUpdateCarStatus = (id: string, status: CarItem['status']) =>
+    callApi('/api/cars', 'PATCH', { id, status }, `Status armada ${id} diubah menjadi ${status}`);
 
   const handleAddCar = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch('/api/cars', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        brand,
-        model,
-        plateNumber,
-        category,
-        seats,
-        pricePerDay,
-        imageUrl
-      })
-    });
-    setBrand('');
-    setModel('');
-    setPlateNumber('');
-    setImageUrl('');
-    loadData();
+    const ok = await callApi(
+      '/api/cars',
+      'POST',
+      { brand, model, plateNumber, category, seats, pricePerDay },
+      `${brand} ${model} berhasil ditambahkan`
+    );
+    if (ok) {
+      setBrand('');
+      setModel('');
+      setPlateNumber('');
+    }
   };
 
   const totalRevenue = bookings

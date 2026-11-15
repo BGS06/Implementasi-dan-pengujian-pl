@@ -6,7 +6,7 @@ export class AuthService {
   private userRepo = new UserRepository();
 
   async login(identifier: string, password: string): Promise<User> {
-    const user = await this.userRepo.findByEmailOrPhone(identifier);
+    const user = await this.userRepo.findByEmail(identifier);
     if (!user) {
       throw new Error('Akun tidak ditemukan. Silakan periksa email/nomor HP atau daftar baru.');
     }
@@ -19,11 +19,17 @@ export class AuthService {
   async register(params: {
     name: string;
     email: string;
-    phone: string;
     password: string;
     role: UserRole;
+    driverLicenseNumber?: string;
   }): Promise<User> {
-    const existing = await this.userRepo.findByEmailOrPhone(params.email);
+    if (!params.name?.trim() || !params.email?.trim() || !params.password) {
+      throw new Error('Nama, email/nomor HP, dan password wajib diisi.');
+    }
+    if (params.password.length < 6) {
+      throw new Error('Password minimal 6 karakter.');
+    }
+    const existing = await this.userRepo.findByEmail(params.email);
     if (existing) {
       throw new Error('Email sudah terdaftar. Silakan langsung masuk.');
     }

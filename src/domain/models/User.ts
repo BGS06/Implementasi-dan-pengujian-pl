@@ -1,3 +1,5 @@
+import { verifyPasswordHash } from '@/repositories/UserRepository';
+
 export class User {
   constructor(
     public readonly id: string,
@@ -5,11 +7,22 @@ export class User {
     public email: string,
     public role: 'CUSTOMER' | 'ADMIN' = 'CUSTOMER',
     public membershipTier: string = 'REGULAR',
-    public phone: string = '081234567890',
+    public phone: string = '',
     private passwordHash: string = ''
   ) {}
 
   public verifyPassword(inputPassword: string): boolean {
-    return this.passwordHash === inputPassword;
+    return verifyPasswordHash(inputPassword, this.passwordHash);
+  }
+
+  /** Data aman untuk dikirim ke klien (tanpa hash password). */
+  public toSession() {
+    return {
+      id: this.id,
+      name: this.name,
+      email: this.email,
+      role: this.role,
+      membershipTier: this.membershipTier
+    };
   }
 }

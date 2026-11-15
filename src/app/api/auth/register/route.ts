@@ -1,26 +1,23 @@
 import { NextResponse } from 'next/server';
-import { UserRepository } from '@/repositories/UserRepository';
+import { AuthService } from '@/services/AuthService';
 
-const userRepo = new UserRepository();
+const authService = new AuthService();
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    
-    const existing = await userRepo.findByEmail(body.email);
-    if (existing) {
-      return NextResponse.json({ error: 'Email sudah terdaftar' }, { status: 400 });
-    }
-
-    const newUser = await userRepo.create({
+    // Pendaftaran publik selalu sebagai CUSTOMER (admin tidak bisa daftar sendiri)
+    const user = await authService.register({
       name: body.name,
       email: body.email,
-      password_hash: body.password,
-      role: body.role
+      password: body.password,
+      role: 'CUSTOMER',
+      driverLicenseNumber: body.driverLicenseNumber
     });
-
-    return NextResponse.json({ data: newUser }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ data: user.toSession() }, { status: 201 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Gagal membuat akun';
+    console.error('[register]', message);
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
