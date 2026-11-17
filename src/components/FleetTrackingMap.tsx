@@ -465,6 +465,41 @@ export default function FleetTrackingMap() {
     setSelectedId(null);
   };
 
+  const restartTrip = async (vehicleId: string) => {
+    const s = sims.current.get(vehicleId);
+    if (!s) return;
+    const origin: LatLng = [-7.2575, 112.7521];
+    const to: LatLng = [s.trip.destination.latitude, s.trip.destination.longitude];
+    const { route, source } = await fetchRoute(origin, to);
+    const cum = cumulative(route);
+    const [min, max] = speedRange(s.trip.vehicleType);
+
+    s.route = route;
+    s.cum = cum;
+    s.total = cum[cum.length - 1];
+    s.progress = 0;
+    s.position = origin;
+    s.arrived = false;
+    s.speed = min + Math.random() * (max - min) * 0.5;
+    s.targetSpeed = min + Math.random() * (max - min);
+    s.heading = route.length > 1 ? bearing(route[0], route[1]) : 0;
+    s.routeSource = source;
+    s.lastUpdate = new Date();
+
+    removeLayers(s);
+    createLayers(s);
+    restyle();
+    if (mapRef.current && LRef.current) {
+      mapRef.current.fitBounds(LRef.current.latLngBounds([origin, to]), { padding: [40, 40], maxZoom: 14 });
+    }
+    fetch('/api/fleet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vehicleId, latitude: origin[0], longitude: origin[1], speedKmh: Math.round(s.speed) })
+    }).catch(() => undefined);
+    setTick((t) => t + 1);
+  };
+
   return (
     <div className="bobo-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
@@ -508,15 +543,23 @@ export default function FleetTrackingMap() {
 
         <aside className="fleet-side">
           {selected ? (
-            <VehicleDetail s={selected} color={colorFor(selected.trip.vehicleId)} onClose={() => setSelectedId(null)} />
+            <VehicleDetail
+              s={selected}
+              color={colorFor(selected.trip.vehicleId)}
+              onClose={() => setSelectedId(null)}
+              onRestart={() => restartTrip(selected.trip.vehicleId)}
+            />
           ) : (
             <div style={{ fontSize: 13, color: '#64748b', padding: '4px 2px 10px' }}>
               Pilih armada pada peta atau daftar di bawah untuk melihat detail perjalanan.
             </div>
           )}
 
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', margin: '10px 0 8px' }}>
-            Armada sedang berjalan
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', margin: '10px 0 4px' }}>
+            Armada sedang berjalan ({list.length})
+          </div>
+          <div style={{ fontSize: 11.5, color: '#64748b', marginBottom: 8 }}>
+            Menampilkan unit berstatus <b>RENTED</b> atau booking aktif hari ini. Ubah status unit ke <b>RENTED</b> di bawah atau buat booking baru untuk memantau unit lain.
           </div>
           {error && <div style={{ color: '#b91c1c', fontSize: 13 }}>{error}</div>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -553,7 +596,17 @@ export default function FleetTrackingMap() {
 }
 
 /* ======================= Panel detail kendaraan ======================= */
-function VehicleDetail({ s, color, onClose }: { s: SimState; color: string; onClose: () => void }) {
+function VehicleDetail({
+  s,
+  color,
+  onClose,
+  onRestart
+}: {
+  s: SimState;
+  color: string;
+  onClose: () => void;
+  onRestart: () => void;
+}) {
   const remaining = Math.max(0, s.total - s.progress);
   const pct = s.total > 0 ? Math.round((s.progress / s.total) * 100) : 100;
   const rows: [string, React.ReactNode][] = [
@@ -610,6 +663,16 @@ function VehicleDetail({ s, color, onClose }: { s: SimState; color: string; onCl
           ))}
         </tbody>
       </table>
+      {s.arrived && (
+        <button
+          type="button"
+          onClick={onRestart}
+          className="bobo-pill"
+          style={{ width: '100%', marginTop: 10, textAlign: 'center' }}
+        >
+          ↻ Ulangi Simulasi Rute
+        </button>
+      )}
     </div>
   );
 }

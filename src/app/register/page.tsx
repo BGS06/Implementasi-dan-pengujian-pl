@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { validateRegisterInput } from '@/lib/validation';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -11,25 +12,41 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [driverLicense, setDriverLicense] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    setLoading(true);
 
+    const clientErr = validateRegisterInput({
+      role: 'CUSTOMER',
+      usePhone,
+      name,
+      email,
+      phone,
+      password,
+      confirmPassword
+    });
+    if (clientErr) {
+      setErrorMsg(clientErr);
+      return;
+    }
+
+    setLoading(true);
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          usePhone,
           name: name.trim(),
           email: usePhone ? `${phone.replace(/\D/g, '')}@yukjalan.id` : email.trim(),
+          phone: phone.trim(),
           password,
-          driverLicenseNumber: driverLicense.trim(),
-          role: 'CUSTOMER' // Otomatis diset sebagai penyewa
+          confirmPassword,
+          role: 'CUSTOMER'
         })
       });
 
@@ -87,7 +104,7 @@ export default function RegisterPage() {
             </svg>
             <div className="feature-text">
               <h3>Sistem Check-in Tanpa Hambatan</h3>
-              <p>Tidak perlu khawatir lagi ketika serah terima unit. Cukup upload KTP dan data pribadimu, host kami akan membantu proses verifikasi data secara otomatis.</p>
+              <p>Tidak perlu khawatir lagi ketika serah terima unit. Cukup lengkapi data akunmu dan lakukan Digital Check-in langsung dari aplikasi.</p>
             </div>
           </div>
 
@@ -114,25 +131,24 @@ export default function RegisterPage() {
             </div>
             <div className="auth-header-text">
               <h2>Buat Akun</h2>
-              <p>Register to discover exciting vouchers, deals and more.</p>
+              <p>Daftar sebagai penyewa untuk menikmati voucher, poin loyalitas &amp; promo VIP.</p>
             </div>
           </div>
 
-          <form onSubmit={handleRegister}>
+          <form onSubmit={handleRegister} noValidate>
             <div className="form-group">
               <div className="label-row">
                 <label>{usePhone ? 'Nomor HP' : 'Email'}</label>
-                <button type="button" onClick={() => setUsePhone(!usePhone)}>
+                <button type="button" onClick={() => { setUsePhone(!usePhone); setErrorMsg(''); }}>
                   {usePhone ? 'Pakai email?' : 'Pakai nomor HP?'}
                 </button>
               </div>
               <input
                 type={usePhone ? 'tel' : 'email'}
                 className="form-input"
-                placeholder={usePhone ? "Masukkan nomor HP anda di sini" : "Masukkan email anda di sini"}
+                placeholder={usePhone ? 'Contoh: 081234567890' : 'Contoh: nama@email.com'}
                 value={usePhone ? phone : email}
-                onChange={(e) => usePhone ? setPhone(e.target.value) : setEmail(e.target.value)}
-                required
+                onChange={(e) => (usePhone ? setPhone(e.target.value) : setEmail(e.target.value))}
               />
             </div>
 
@@ -141,21 +157,9 @@ export default function RegisterPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Ketik nama lengkap anda"
+                placeholder="Minimal 3 huruf (tanpa angka/simbol)"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <div className="label-row"><label>Nomor SIM (Opsional)</label></div>
-              <input
-                type="text"
-                className="form-input"
-                placeholder="Contoh: SIM-A-123456"
-                value={driverLicense}
-                onChange={(e) => setDriverLicense(e.target.value)}
               />
             </div>
 
@@ -164,17 +168,26 @@ export default function RegisterPage() {
               <input
                 type="password"
                 className="form-input"
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimal 6 karakter (kombinasi huruf & angka)"
                 value={password}
-                minLength={6}
                 onChange={(e) => setPassword(e.target.value)}
-                required
+              />
+            </div>
+
+            <div className="form-group">
+              <div className="label-row"><label>Konfirmasi Password</label></div>
+              <input
+                type="password"
+                className="form-input"
+                placeholder="Ulangi password Anda"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
 
             {errorMsg && (
-              <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '10px 14px', borderRadius: 8, fontSize: 13, marginBottom: 14 }}>
-                {errorMsg}
+              <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '10px 14px', borderRadius: 8, fontSize: 13, marginBottom: 14, fontWeight: 600 }}>
+                ❌ {errorMsg}
               </div>
             )}
 

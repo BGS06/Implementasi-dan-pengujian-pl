@@ -31,7 +31,12 @@ export async function POST(request: Request) {
       carId: body.carId,
       startDate: body.startDate,
       endDate: body.endDate,
-      destinationName: body.destinationName
+      destinationName: body.destinationName,
+      paymentType: body.paymentType,
+      bankCode: body.bankCode,
+      walletProvider: body.walletProvider,
+      phoneNumber: body.phoneNumber,
+      instantPay: body.instantPay
     });
     return NextResponse.json({ data: booking }, { status: 201 });
   } catch (error: unknown) {

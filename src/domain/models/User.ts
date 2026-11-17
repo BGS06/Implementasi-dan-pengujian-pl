@@ -1,6 +1,9 @@
-import { verifyPasswordHash } from '@/repositories/UserRepository';
+import { verifyPasswordHash } from '@/lib/password';
+import { Membership } from './Membership';
 
 export class User {
+  public readonly membership: Membership;
+
   constructor(
     public readonly id: string,
     public name: string,
@@ -8,8 +11,12 @@ export class User {
     public role: 'CUSTOMER' | 'ADMIN' = 'CUSTOMER',
     public membershipTier: string = 'REGULAR',
     public phone: string = '',
-    private passwordHash: string = ''
-  ) {}
+    private passwordHash: string = '',
+    public loyaltyPoints: number = 0,
+    public driverLicenseNumber: string = ''
+  ) {
+    this.membership = Membership.fromTier(membershipTier);
+  }
 
   public verifyPassword(inputPassword: string): boolean {
     return verifyPasswordHash(inputPassword, this.passwordHash);
@@ -22,7 +29,8 @@ export class User {
       name: this.name,
       email: this.email,
       role: this.role,
-      membershipTier: this.membershipTier
+      membershipTier: this.membershipTier,
+      loyaltyPoints: this.loyaltyPoints
     };
   }
 }

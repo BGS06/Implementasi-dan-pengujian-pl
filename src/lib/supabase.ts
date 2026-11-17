@@ -4,7 +4,11 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://iplajbwrvmg
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-key';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: { persistSession: false }
+  auth: { persistSession: false },
+  global: {
+    // Nonaktifkan Next.js fetch cache agar query ke Supabase selalu membaca data terbaru
+    fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' })
+  }
 });
 
 /**

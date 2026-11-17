@@ -43,6 +43,39 @@ function one(rel: any): any {
 
 const rupiah = (n: number) => `Rp ${Number(n).toLocaleString('id-ID')}`;
 
+/** Fallback klasifikasi bila tabel subclass tidak dapat dibaca (mis. karena RLS). */
+function inferFromSeedId(id: string): { vehicleType: VehicleKind; category: VehicleCategory; seats: number; transmission: string } | null {
+  const num = parseInt(id.slice(1), 10);
+  if (id.startsWith('M')) {
+    let category: VehicleCategory = 'MOTORCYCLE';
+    let transmission = 'Manual';
+    if (num >= 1 && num <= 5) {
+      category = 'SCOOTER';
+      transmission = 'Automatic';
+    } else if (num >= 6 && num <= 10) {
+      category = 'SPORT_MOTOR';
+    } else if (num >= 11 && num <= 15) {
+      category = 'ADVENTURE_MOTOR';
+    } else if (num >= 16 && num <= 20) {
+      category = 'ELECTRIC_MOTOR';
+      transmission = 'Automatic';
+    }
+    return { vehicleType: 'MOTORCYCLE', category, seats: 2, transmission };
+  }
+  if (id.startsWith('C')) {
+    let category: VehicleCategory = 'CAR';
+    let seats = 5;
+    if (num >= 1 && num <= 5) category = 'CITY_CAR';
+    else if (num >= 6 && num <= 10) {
+      category = 'FAMILY_CAR';
+      seats = 7;
+    } else if (num >= 11 && num <= 15) category = 'LUXURY_CAR';
+    else if (num >= 16 && num <= 20) category = 'ELECTRIC_CAR';
+    return { vehicleType: 'CAR', category, seats, transmission: 'Automatic' };
+  }
+  return null;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapRowToCar(row: any): Car {
   const gps = one(row.gps_coordinates);
@@ -101,6 +134,20 @@ function mapRowToCar(row: any): Car {
       category = 'ELECTRIC_MOTOR';
       specs.push(`Baterai ${Number(elec.battery_capacity_kwh)} kWh`);
       specs.push(`Jarak ${elec.range_km} km`);
+    }
+  }
+
+  // Jika relasi subclass tidak terbaca, inferensikan dari prefix ID & jumlah kursi
+  if (category === 'CAR' || category === 'MOTORCYCLE') {
+    const inferred = inferFromSeedId(row.id);
+    if (inferred) {
+      vehicleType = inferred.vehicleType;
+      category = inferred.category;
+      if (!car && !moto) {
+        seats = inferred.seats;
+        transmission = inferred.transmission;
+      }
+      if (category === 'CAR' && seats >= 7) category = 'FAMILY_CAR';
     }
   }
 

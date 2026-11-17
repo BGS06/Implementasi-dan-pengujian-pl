@@ -6,13 +6,15 @@ const authService = new AuthService();
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    // Pendaftaran publik selalu sebagai CUSTOMER (admin tidak bisa daftar sendiri)
+    // Pendaftaran publik selalu sebagai CUSTOMER
     const user = await authService.register({
       name: body.name,
       email: body.email,
+      phone: body.phone,
+      usePhone: Boolean(body.usePhone),
       password: body.password,
-      role: 'CUSTOMER',
-      driverLicenseNumber: body.driverLicenseNumber
+      confirmPassword: body.confirmPassword,
+      role: 'CUSTOMER'
     });
     return NextResponse.json({ data: user.toSession() }, { status: 201 });
   } catch (error: unknown) {
