@@ -272,7 +272,7 @@ export default function HomePage() {
           <span>•</span>
           <span>VIP Member Diskon 10%</span>
         </div>
-        <h1>Temukan Kebebasan Menjelajah Bersama YukJalan RentPod</h1>
+        <h1>Temukan Kebebasan Menjelajah Bersama YukJalan</h1>
         <p>
           Sewa mobil &amp; motor tanpa ribet dengan standar kenyamanan Bobobox. Dilengkapi rekomendasi pintar AI Car Advisor,
           akses nirkunci, dan pelacakan telemetri GPS secara real-time.

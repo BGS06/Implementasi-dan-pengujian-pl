@@ -344,7 +344,7 @@ export default function PaymentVerificationModal({
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12 }}>
                   <QrisSvg seed={`${merchantQrId}-${target.bookingId}-${target.totalPrice}`} />
                   <div style={{ fontSize: 12.5, color: '#475569' }}>
-                    <div style={{ fontWeight: 800, color: '#0f2926', marginBottom: 4 }}>QRIS YukJalan RentPod</div>
+                    <div style={{ fontWeight: 800, color: '#0f2926', marginBottom: 4 }}>QRIS YukJalan</div>
                     <div>Merchant ID: <strong>{merchantQrId}</strong></div>
                     <div>Scan QR di samping via m-banking / e-wallet, lalu masukkan 12 digit nomor RRN pada struk pembayaran.</div>
                   </div>

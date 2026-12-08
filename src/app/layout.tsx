@@ -4,7 +4,7 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 
 export const metadata = {
-  title: 'YukJalan RentPod — Sewa Mobil Modern ala Bobobox',
+  title: 'YukJalan — Sewa Mobil Modern ala Bobobox',
   description: 'Platform Penyewaan Mobil Berbasis OOP, React, TypeScript & Supabase'
 };
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         >
           <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <strong style={{ color: '#fff', fontSize: 16 }}>YukJalan RentPod Indonesia</strong>
+            <strong style={{ color: '#fff', fontSize: 16 }}>YukJalan Indonesia</strong>
             <p style={{ margin: '8px 0 0', color: '#94a3b8' }}>
               Pengalaman sewa kendaraan pintar terinspirasi kenyamanan Bobobox • Terintegrasi AI Advisor & Live GPS
             </p>

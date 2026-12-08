@@ -50,9 +50,7 @@ export default function Navbar() {
       <div className="bobo-nav-container">
         <Link href="/" className="bobo-logo">
           <span className="bobo-logo-badge">YJ</span>
-          <span>
-            YukJalan <span style={{ fontWeight: 500, color: '#00a896' }}>RentPod</span>
-          </span>
+          <span>YukJalan</span>
         </Link>
 
         <nav className="bobo-nav-links">

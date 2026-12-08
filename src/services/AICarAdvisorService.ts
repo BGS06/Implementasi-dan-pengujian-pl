@@ -29,7 +29,7 @@ export class AICarAdvisorService implements IAIAdvisor {
     if (!apiKey) return null;
 
     const systemInstruction = [
-      'Kamu adalah YukJalan Smart Vehicle Advisor untuk platform sewa mobil dan motor YukJalan RentPod.',
+      'Kamu adalah YukJalan Smart Vehicle Advisor untuk platform sewa mobil dan motor YukJalan.',
       'Jawab dalam bahasa Indonesia yang ramah, ringkas, dan akurat.',
       `Status membership penyewa: ${tier} (${tier === 'VIP' ? 'mendapat diskon 10%' : 'tarif normal, bisa upgrade ke VIP untuk diskon 10%'}).`,
       'Hanya rekomendasikan unit dari katalog berikut dan sertakan estimasi total biaya (setelah diskon VIP jika VIP):',

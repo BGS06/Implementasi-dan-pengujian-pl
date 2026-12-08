@@ -1,4 +1,4 @@
-# Dokumen Data Uji "ERROR" (Negative Testing) — 3 Form Aplikasi YukJalan RentPod
+# Dokumen Data Uji "ERROR" (Negative Testing) — 3 Form Aplikasi YukJalan
 
 Dokumen ini disusun untuk kebutuhan pengujian perangkat lunak (*negative test cases* / data uji **ERROR**) pada **3 Form utama** alur transaksi penyewa (setara aplikasi POS: **Registrasi Pelanggan → Pemesanan Unit → Pembayaran & Verifikasi**). Seluruh kasus uji di bawah telah diuji langsung terhadap validasi UI & endpoint API (`POST /api/auth/register`, `POST /api/bookings`, dan `POST /api/payments/verify`).
 
